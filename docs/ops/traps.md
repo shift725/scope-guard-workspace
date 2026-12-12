@@ -21,4 +21,5 @@
 - **[Windows] PowerShell 5.1**——沒有 `&&`；`Invoke-RestMethod` 送中文 JSON 要先自轉 UTF-8 bytes，否則中文變 `?`；`Get-Content` 對 LF-only 檔的行數統計不可靠（實測 28 行檔回報 7），數行數用 可顯示行號的讀檔工具或數 LF byte。
 
 ## 本專案（隨開發累積）
--（尚無）
+- [Windows] 關閉 venv 啟動程序後，Django 子程序仍可能監聽 → 驗收用 `runserver 127.0.0.1:0 --noreload`，從啟動訊息取得埠號，結束時關閉本次啟動的程序樹，再核對該埠監聽數為 0。
+- [Windows] `with sqlite3.connect(...)` 結束交易後仍持有資料庫檔案 → 以 `contextlib.closing` 或明確呼叫 `close()` 釋放驗收讀取連線，再清除專用暫存資料庫。

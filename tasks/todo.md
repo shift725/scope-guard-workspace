@@ -1,89 +1,116 @@
 # ScopeGuard MVP 待辦
 
-> 位置：初始提交已核對，F 模式計畫待核可。核可後從 T1 建立產品 venv 與後端相依開始。
+> 位置：里程碑 E 已通過並選用 Vue。下一項是 T12，透過 Vite 同源代理登入並讀取本人的專案清單。
+
+工時計入實際工作時段，等待額度重設期間暫停。里程碑 A 累計約 11 分鐘，里程碑 B 累計約 17 分鐘，里程碑 C 累計約 26 分鐘，里程碑 D 累計約 40 分鐘。T10 約 9 分鐘，T11 約 3 分鐘（台北時間 2026-12-13 02:00–02:03），里程碑 E 累計約 52 分鐘，剩約 188 分鐘。
 
 2026-12-12 基準檢查：兩個 repo 的 `git log -1` 分別回報規劃 `bbd6d41`、產品 `a288c02`。規劃前兩處 `git status --short --branch` 皆只顯示 `## main...origin/main`。產品 `git ls-tree -r --name-only HEAD` 只有 `.gitignore`、`README.md`。初始化時已檢查兩處 origin，產品忽略規則已檢查 5 個應忽略路徑及 2 個可追蹤路徑。
 
-以下產品驗證皆為 **NOT RUN**。任務完成時勾選，並在該項記下指令、實際輸出摘要與結果。各里程碑更新「位置」。相對路徑以產品根目錄為準，`app/` 代指 `backend/scopeguard/`。尺寸 S 為 1–2 檔，M 為 3–5 檔，僅計版本控制內的檔案。
+各項實際結果記於對應任務，尚未執行的產品驗證為 **NOT RUN**。各里程碑更新「位置」。相對路徑以產品根目錄為準，`app/` 代指 `backend/scopeguard/`。尺寸 S 為 1–2 檔，M 為 3–5 檔，僅計版本控制內的檔案。
 
 指令使用 PowerShell。T1 在產品根目錄執行。自 T2 起，Django 指令在產品 `backend/` 以 `$py = (Resolve-Path ..\.venv\Scripts\python.exe).Path` 取得直譯器，使用 `& $py manage.py …`。所有命令的設定與展示憑證由環境提供，驗收紀錄只留非敏感輸出。工時與瀏覽器步驟見 [實作計畫](plan.md)。
 
 ## 環境與資料庫（0–20 分鐘）
 
-- [ ] **T1 建立可重現的 Python 環境**（起點，S）
+- [x] **T1 建立可重現的 Python 環境**（起點，S）
   - 檔案包含 `backend/requirements.txt`、`.env.example`。
   - 在產品根目錄執行 `python -m venv .venv`，解析 Django 5.2、DRF、drf-spectacular 並固定版本。以 `.\.venv\Scripts\python.exe -m pip install -r backend/requirements.txt` 安裝，再跑 `.\.venv\Scripts\python.exe -m pip check`。
   - 相依檢查成功，`.env.example` 僅列設定名稱與用途，既有忽略規則涵蓋 venv 與本機憑證。
+  - **PASS**。2026-12-12 在產品根目錄建立 venv，鎖定 15 個套件後以 `pip install --force-reinstall -r backend/requirements.txt` 全數重裝，`pip check` 回傳 `No broken requirements found.`。實際匯入版本為 Python 3.12.10、Django 5.2.20、DRF 3.18.3、drf-spectacular 0.30.0。
+  - `git check-ignore` 確認 3 個本機路徑被忽略、2 個交付檔可追蹤。範例檔的 5 個設定值皆為空，`git status --short --untracked-files=all` 僅列出 `.env.example` 與 `backend/requirements.txt`。
 
-- [ ] **T2 啟動 Django**（依 T1，M）
+- [x] **T2 啟動 Django**（依 T1，M）
   - 檔案包含 `backend/manage.py`、`backend/config/__init__.py`、`backend/config/settings.py`、`backend/config/urls.py`、`app/__init__.py`。
   - 執行 `& $py manage.py check` 及 `& $py manage.py runserver --noreload`，確認啟動後結束該伺服器。
   - 業務 app 與 DRF 載入成功，系統檢查通過。設定涵蓋 Session、CSRF、SQLite 及可指定的專用測試資料庫。
+  - **PASS**。開工前重跑 `pip check` 通過。新增五個啟動檔後，`manage.py check` 回報 `System check identified no issues (0 silenced).`。實際載入業務 app、DRF 與 schema app，核對 Session 驗證、預設登入權限及獨立的 SQLite 測試路徑。
+  - `manage.py runserver 127.0.0.1:0 --noreload` 實跑，`GET /api-auth/login/` 回 HTTP 200，表單含使用者欄位與 CSRF 欄位。另以啟用 CSRF 檢查的 client 送出缺 token 的登入 POST，回 403。結束驗收後，埠 58839 的監聽數為 0。啟動時提示 15 筆 Django 內建 migration 待套用，列入 T3。
 
-- [ ] **T3 套用初始資料模型**（依 T2，M）
+- [x] **T3 套用初始資料模型**（依 T2，M）
   - 檔案包含 `app/models.py`、`app/migrations/__init__.py`、`app/migrations/0001_initial.py`、`app/tests/__init__.py`、`app/tests/test_models.py`。
   - 在專用空資料庫跑 `& $py manage.py migrate`、`& $py manage.py showmigrations scopeguard`、`& $py manage.py makemigrations --check --dry-run`，再跑 `& $py manage.py test scopeguard.tests.test_models`。
   - 初始 migration 已套用，後續無待產生的變更。模型測試直接寫入資料庫，驗證外鍵、費率、分鐘、金額及終態與決策時間的約束。
+  - **PASS**。先寫測試，首次執行因 `scopeguard.models` 尚不存在而失敗。建立模型及初始 migration 後，在全新、受 Git 忽略的 `backend/db.sqlite3` 套用 16 筆 migration。輸出含 `scopeguard.0001_initial... OK`、`[X] 0001_initial`、`No changes detected`。
+  - 指定模型測試與預設 `manage.py test --noinput` 都發現並通過 10 個測試。涵蓋 4 條外鍵、受引用基準的刪除保護、數值邊界、列舉與終態時間配對。重讀本機資料庫，三張業務表均為空，`PRAGMA integrity_check` 回 `ok`，`foreign_key_check` 回 0 列。測試資料庫已清除。
 
-- [ ] **里程碑 A**　記下 Python 與實際套件版本、migration 狀態及約束測試結果。
+- [x] **里程碑 A**　Python 3.12.10、Django 5.2.20、DRF 3.18.3、drf-spectacular 0.30.0、SQLite 3.49.1。複驗啟動檢查、登入頁 HTTP 200 與監聽埠關閉。T3 新增 5 個產品原始檔，獨立唯讀複核模型、migration 與測試後無待修項。MySQL 為 NOT RUN。
 
 ## 專案與報價（20–65 分鐘）
 
-- [ ] **T4 建立並讀回原始基準**（依 T3，M）
+- [x] **T4 建立並讀回原始基準**（依 T3，M）
   - 檔案包含 `app/serializers.py`、`app/services.py`、`app/views.py`、`backend/config/urls.py`、`app/tests/test_projects.py`。
   - 執行 `& $py manage.py test scopeguard.tests.test_projects`。
   - 建立專案得 201，能從清單、詳情及基準端點讀回本人資料與基準 id。基準唯讀。空清單、空白標題、非法費率或一筆無效子項回 400，父子筆數不變。另以寫入中途失敗驗證整筆回滾。
+  - **PASS**。加入實作前建立請求回 404。實作後 8 個專案測試通過，全套 `manage.py test --noinput` 為 18/18，migration 檢查回 `No changes detected`。測試涵蓋外人清單與詳情隔離、欄位驗證、唯讀方法，以及子項資料庫約束失敗後父子表均無殘留。
+  - 隔離資料庫的本機 HTTP 實跑：一般帳號登入後以 Session 與 CSRF 建立專案得 201，回傳基準 id 1、2；專案清單、詳情及基準清單均得 200，讀回內容與建立結果相符。獨立唯讀審查確認權限與交易範圍，無待修項。
 
-- [ ] **T5 登記變更並保存報價**（依 T4，M）
+- [x] **T5 登記變更並保存報價**（依 T4，M）
   - 檔案包含 `app/services.py`、`app/serializers.py`、`app/views.py`、`backend/config/urls.py`、`app/tests/test_evaluation.py`。
   - 執行 `& $py manage.py test scopeguard.tests.test_evaluation`，逐列核對三種類型的關聯、分鐘、分類與金額。
   - 釐清為 0 分鐘、0 元。未知類型、缺少或多餘的關聯、跨專案關聯、非法分鐘一律回 400。費率 1～1,000,000、分鐘上限 60,000 均測上下界及界外值。時薪 NT$1,500、180 分鐘得 NT$4,500。同為 1 分鐘，時薪 NT$29 得 NT$0，時薪 NT$30 得 NT$1。清單與明細能讀回 PENDING 評估。調整費率後舊快照與費用固定，新紀錄採新費率。
 
-- [ ] **里程碑 B**　從測試結果核對一筆已保存的報價與一筆被拒絕的評估，記下快照、金額與資料筆數。
+  - **PASS**。實作前新增評估回 404，實作後 7 個評估測試通過。時薪 NT$29、NT$30 各做 1 分鐘分別保存 0 元、1 元。調整專案費率後逐筆重讀，歷史快照與費用均保留。不同專案、他人專案及不存在的基準回相同欄位錯誤。
+
+- [x] **里程碑 B**　本機 HTTP 實跑：一般帳號建立 180 分鐘的新增功能回 201，資料庫保存時薪 NT$1,500、費用 NT$4,500、狀態 PENDING。新增功能夾帶基準 id 回 400，前後均為 1 筆。清單與明細均回 200，內容與建立結果相符。全套測試 25/25，migration 檢查回 `No changes detected`。金額與帳號隔離經獨立唯讀複核，無待修項。
 
 ## 決策與帳號隔離（65–125 分鐘）
 
-- [ ] **T6 記錄決策並取得專案摘要**（依 T5，M）
+- [x] **T6 記錄決策並取得專案摘要**（依 T5，M）
   - 檔案包含 `app/services.py`、`app/views.py`、`app/serializers.py`、`backend/config/urls.py`、`app/tests/test_decisions.py`。
   - 執行 `& $py manage.py test scopeguard.tests.test_decisions`。並行案例在檔案型 SQLite 上同步兩條獨立連線，兩方均已讀到 PENDING 才放行相反的決策。
   - 兩種合法決策各得 200。目標為 PENDING 或未知值回 400。對終態重送合法目標回 409，終態與決策時間固定。並行時一方 200、一方 409，重讀的狀態與時間等於成功回應。
   - 摘要只計本案已接受的追加項。混入待決、拒絕、已接受釐清及其他專案的資料驗證篩選，空摘要兩欄為 0。接受時薪 NT$29 的 1 分鐘追加項得 0 元／1 分鐘。另一專案接受時薪 NT$30 的兩筆 1 分鐘追加項得 2 元／2 分鐘。
+  - **PASS**。新路徑實作前回 404。實作後定向測試 6/6，全套 `manage.py test --noinput` 31/31，`makemigrations --check --dry-run` 回 `No changes detected`。兩條獨立 SQLite 連線在同時讀到 PENDING 後送出相反決策，一方回 200、一方回 409，重讀的終態與時間符合成功回應。獨立唯讀複核驗證條件式更新與摘要篩選，無待修項。
+  - 一般帳號本機 HTTP 實跑，接受 180 分鐘追加、拒絕 240 分鐘追加、接受零工時釐清均回 200。摘要從 0 元／0 分鐘變為 NT$4,500／180 分鐘。嘗試反轉已接受的變更回 409，原決策時間與摘要維持原值。依獨立複核補上費率變更後摘要仍採已存報價的斷言，全套複驗仍為 31/31。
 
-- [ ] **T7 驗證 API 權限與錯誤契約**（依 T4–T6，M）
-  - 檔案包含 `app/views.py`、`app/serializers.py`、`app/exceptions.py`、`backend/config/settings.py`、`app/tests/test_security.py`。
+- [x] **T7 驗證 API 權限與錯誤契約**（依 T4–T6，M）
+  - 檔案包含 `app/exceptions.py`、`app/parsers.py`、`backend/config/settings.py`、`app/tests/test_security.py`。
   - 執行 `& $py manage.py test scopeguard.tests.test_security`，針對九個操作核對 HTTP 回應與資料庫。
   - 未登入均回 403。兩個一般帳號的專案清單隔離，建立者取自 Session。B 存取 A 的專案、子集合、摘要、變更明細或決策時，與不存在的路徑資源回相同 404。B 在自己的專案引用 A 的基準或不存在的基準，兩者回相同欄位錯誤 400，資料無新增。另驗同 owner 跨專案的基準也回 400。
   - 禁止或未知欄位回 400，禁用方法回 405，錯誤含 code、message、fields。被拒寫入後資料不變。啟用 CSRF 檢查，驗證登入與已登入寫入有／無有效 token 的結果。含標記與引號的虛構文字可完整往返。
+  - **PASS**。實作前測試偵測到錯誤回應缺少統一欄位。實作後 `manage.py test scopeguard.tests.test_security --noinput` 為 8/8，包含九個未登入 403、七個跨帳號資源操作與不存在資源回相同 404，以及欄位層級 400、方法 405、重複決策 409。被拒的請求未改變資料庫。
+  - 兩個獨立的本機 HTTP 工作階段實跑。B 讀取 A 的專案得 404，對 A 的變更與不存在的變更送出決策，兩者回相同的 404。A 登入時缺少 CSRF token 回 403，登入後缺少或沿用舊 token 的決策回 403，有效 token 的決策回 200，摘要為 NT$4,500／180 分鐘。獨立唯讀複核已核對 owner 查詢、錯誤結構與測試涵蓋範圍。
+  - 獨立複核發現無法編碼的 Unicode 欄名可能導致錯誤回應編碼失敗。新增解析入口的回歸測試先重現問題，再驗證無效欄名與值均回統一格式的 400。一般中文、標記與引號仍能完整往返。
 
-- [ ] **里程碑 C**　跑 `& $py manage.py test`，記下測試數、並行決策結果及 SEC-01～04 已取得的證據。顯示安全另在 T10 以實際介面驗證。
+- [x] **里程碑 C**　`manage.py test --noinput` 39/39，包含雙連線決策 200／409。SEC-01 驗證 Session 與物件所有權。SEC-02 驗證欄位拒絕與資料庫結果。SEC-03 通過虛構文字的 JSON 和資料庫往返，實際介面顯示仍為 NOT RUN，列入 T10。SEC-04 驗證登入與三個寫入操作的 CSRF，確認本機設定受到忽略，`.env.example` 的 5 個設定皆為空。Migration 檢查回 `No changes detected`。
 
 ## 示範資料與 Swagger（125–145 分鐘）
 
-- [ ] **T8 建立可重跑的示範資料**（依 T4–T6，可與 T7 分開，M）
+- [x] **T8 建立可重跑的示範資料**（依 T4–T6，可與 T7 分開，M）
   - 檔案包含 `app/management/__init__.py`、`app/management/commands/__init__.py`、`app/management/commands/seed_demo.py`、`app/tests/test_seed.py`。
   - 在專用空庫連跑兩次 `& $py manage.py seed_demo`，再跑 `& $py manage.py test scopeguard.tests.test_seed`。
   - 固定兩個一般帳號、一個指定電商專案、三個基準及三筆變更。費用依序為 NT$0、NT$6,000、NT$4,500。已決策紀錄與既有密碼在重跑後維持原值，遇到無法辨識來源的同名資料則中止並保留原資料。
+  - **PASS**。全新隔離 SQLite 實際連跑兩次 `manage.py seed_demo`，帳號／專案／基準／變更筆數皆為 2／1／3／3。第二次執行省略示範密碼環境變數。三筆初始報價為 NT$0、NT$6,000、NT$4,500，費率快照均為 NT$1,500，狀態均為 PENDING。驗收資料庫已清除。
+  - 定向 7/7，全套 `manage.py test --noinput` 46/46，migration 檢查回 `No changes detected`。重跑保留已完成決策、兩個帳號的密碼及他人同名專案。初次建立中途失敗會整筆回滾。獨立複核後補驗部分還原情境，缺少示範變更時命令回報不完整並保留原資料。
+  - 示範帳號為 `scopeguard-demo-a` 與 `scopeguard-demo-b`。首次執行從環境取得 `SCOPEGUARD_DEMO_PASSWORD_A` 與 `SCOPEGUARD_DEMO_PASSWORD_B`。既有資料以保留帳號與示範資料識別，重跑僅核對完整性。
 
-- [ ] **T9 以一般帳號操作 Swagger**（依 T7、T8，M）
+- [x] **T9 以一般帳號操作 Swagger**（依 T7、T8，M）
   - 檔案包含 `backend/config/urls.py`、`backend/config/settings.py`、`app/views.py`、`app/serializers.py`。
   - 執行 `& $py manage.py spectacular --validate --file schema.yml` 及 `& $py manage.py runserver`，從 `/api-auth/login/` 登入後在 `/api/docs/` 實際操作。
   - Schema 驗證通過，逐一核對九個 HTTP 操作的輸入、輸出與錯誤。一般帳號建立專案、提交評估、記錄決策依序得 201、201、200，記錄回應中的資源 id。
+  - **PASS**。`manage.py spectacular --validate --fail-on-warn --file schema.yml` 結束碼 0。九個操作逐一核對 Session cookie、整數路徑 id、成功 schema，以及 400／403／404／409 的適用範圍。三個寫入均有獨立輸入與輸出 schema 及可操作範例。依獨立複核補齊基準至少一項、拒絕未列欄位及三類工時規則，已重新驗證。輸出檔受 Git 忽略。
+  - Playwright 啟動獨立 Chrome。匿名開啟 `/api/docs/` 導向 `/api-auth/login/?next=/api/docs/`。直接開登入頁亦能在登入後回 Swagger。Swagger 載入九個操作，Try it out／Execute 實際建立專案（201，id 2）、提交評估（201，id 4）、接受該評估（200），並取得摘要（200，NT$4,500／180 分鐘）。本機伺服器與獨立資料庫均已清理。
+  - Swagger UI 靜態資源使用 jsDelivr 5.34.1，需要瀏覽器能連至該 CDN。已停用遠端 schema 驗證器，本機 schema 與實際 API 請求維持同源。Playwright 驗收工具安裝在受忽略的 `.venv`，供下一項完整瀏覽器驗收使用。
 
-- [ ] **里程碑 D**　記下 seed 重跑前後的筆數、schema 驗證輸出與瀏覽器實際 POST 的狀態碼。
+- [x] **里程碑 D**　seed 前後 2／1／3／3，OpenAPI 驗證零警告，Chrome 的三次寫入為 201／201／200。全套 `manage.py test --noinput` 46/46。
 
 ## 文件與展示選擇（145–165 分鐘）
 
-- [ ] **T10 依 README 完成乾淨環境驗收**（依 T7–T9，M）
+- [x] **T10 依 README 完成乾淨環境驗收**（依 T7–T9，M）
   - 檔案包含 `README.md`、`docs/SECURITY.md`、`docs/ACCEPTANCE.md`。
   - 在全新 venv 及獨立空資料庫依 README 安裝，跑 `python -m pip check`、`python manage.py migrate`、`python manage.py seed_demo`、`python manage.py test`、`python manage.py runserver`，再依計畫的瀏覽器劇本操作。
   - 最終摘要 NT$4,500／180 分鐘，重送 409，另一帳號讀寫回 404。介面安全顯示測試文字。工單 §12 的 8 個正常、11 個異常及 SEC-01～04 均對應測試名稱或操作步驟，各列預期、實際及狀態。
+  - **PASS**。Python 3.12.10 全新 venv 安裝 15 個鎖定套件，`pip check` 回 `No broken requirements found.`。空白 SQLite 3.49.1 遷移成功，seed 連跑兩次，`manage.py test --noinput` 46/46，OpenAPI 驗證無警告。
+  - 兩個獨立的 Chrome 工作階段實跑 Swagger。A 建立專案 id 2，登記變更 id 4／5／6，最後摘要 NT$4,500／180 分鐘。重送 Excel 決策回 409，原決策時間保留。B 清單為空，四個對 A 的讀寫均回 404。A 重讀仍有原三筆。含標記與引號的文字在 JSON 與 Swagger 回應區完整顯示，未產生對應 DOM 元素。專用伺服器、資料庫及 venv 已清理。
+  - 交付 README、SECURITY 與 ACCEPTANCE。機器核對 8 個正常、11 個異常、8 個瀏覽器步驟、SEC-01～04、15 個測試對照與檔案連結。獨立唯讀複核後補上各資安風險、雙帳號 id 的使用差異與技術取捨。
 
-- [ ] **T11 完成產品提案與 AI 協作紀錄**（T1 起累積，T10 後核對實績，S）
+- [x] **T11 完成產品提案與 AI 協作紀錄**（T1 起累積，T10 後核對實績，S）
   - 檔案包含 `docs/PRODUCT_PROPOSAL.md`、`docs/AI_LOG.md`。
   - 從產品根目錄用 `Get-Content -Encoding utf8 docs/PRODUCT_PROPOSAL.md,docs/AI_LOG.md` 閱讀交付內容，逐項對照工單 §14–15。
   - 提案約 1–2 頁，含至少兩個替代方案、來源、價格假設、首月里程碑與 7～14 天驗證門檻。協作紀錄含 2～3 個實際 prompt、取捨及驗證。開發者尚未提供的估計或判斷標為待補。
+  - **PASS**。逐項對照工單 §14–15。兩個競品均引用官方說明，提案含 12 天驗證、三個首月里程碑及成功和失敗判準。收費與營運成本明示為假設，市場驗證為 NOT RUN。AI 協作紀錄含三段實際指令及已重現的修正，人工審查意見與節省工時待開發者補記。相對連結、文件格式與命令再核對通過。
 
-- [ ] **里程碑 E**　核對必要後端、資安、seed、Swagger、文件與操作證據，記下已用／剩餘分鐘。全部通過且尚餘至少 75 分鐘才做 T12、T13。否則在 T12、T13 記為「N/A，採 Swagger」並結清兩個條件項，再進入 T14。
+- [x] **里程碑 E**　核對後端、資安、seed、Swagger、必要文件及乾淨環境操作證據。複跑 `manage.py test --noinput` 46/46，OpenAPI 驗證零警告。已用約 52 分鐘，240 分鐘預算尚餘約 188 分鐘，超過 75 分鐘門檻。按已核可計畫選用 Vue，T12、T13 合計最多 45 分鐘，保留 30 分鐘回歸。
 
 ## 展示與最終回歸（最遲第 240 分鐘結束）
 
