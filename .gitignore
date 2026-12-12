@@ -1,0 +1,14 @@
+# Codex 個人執行資料（若本機將狀態存放在專案內）；專案角色納入版控
+.codex/auth.json
+.codex/sessions/
+.codex/history.jsonl
+
+# 作業系統與編輯器雜物
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*~
+
+# Office 開檔時的鎖定暫存檔
+~$*

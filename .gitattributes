@@ -1,0 +1,14 @@
+# 文字檔一律 LF：Windows 的 core.autocrlf=true 會在 checkout 時把文字檔轉成 CRLF，
+# 跟 Linux／macOS 的副本互比時整檔都會被標成變動。要在第一次 commit 前就釘死。
+* text=auto eol=lf
+
+# 二進位檔明確標示，避免被當成文字做換行轉換而損毀（xlsx、docx、pptx 實為 zip）
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.pdf  binary
+*.mp4  binary
+*.zip  binary
+*.xlsx binary
+*.docx binary
+*.pptx binary

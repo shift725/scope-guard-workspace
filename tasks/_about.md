@@ -1,0 +1,1 @@
+此資料夾放進行中任務的 `plan.md`／`todo.md`（`SPEC.md` 放專案根目錄）；由 `$project-plan` 產生（可直接讀取 .agents/skills/project-plan/SKILL.md），**拆解不變式與執行循環見 `../docs/ops/pacing.md` §2–3**；任務完成整批移入 `../archived/<任務名>/`（maintenance.md §6）。
