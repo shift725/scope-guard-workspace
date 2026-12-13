@@ -23,3 +23,5 @@
 ## 本專案（隨開發累積）
 - [Windows] 關閉 venv 啟動程序後，Django 子程序仍可能監聽 → 驗收用 `runserver 127.0.0.1:0 --noreload`，從啟動訊息取得埠號，結束時關閉本次啟動的程序樹，再核對該埠監聽數為 0。
 - [Windows] `with sqlite3.connect(...)` 結束交易後仍持有資料庫檔案 → 以 `contextlib.closing` 或明確呼叫 `close()` 釋放驗收讀取連線，再清除專用暫存資料庫。
+- [Windows] 關閉 `npm run dev` 啟動程序後，Vite 子程序有時仍監聽 → 記錄驗收埠，關閉後複查監聽數。需要補清時先比對 PID、建立時間與命令參數，再只結束該次的驗收程序。
+- Vite 的 Node.js 版本門檻可能低於鎖定的建置相依 → 以 lockfile 的 `engines.node` 交集撰寫啟動需求，另列實跑版號。

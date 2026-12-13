@@ -8,15 +8,15 @@
 
 - 規劃、工單、設計與進度位於 `C:\Users\shift\Documents\codex-workspace\scope-guard`。[規劃 repo](https://github.com/shift725/scope-guard-workspace)
 - 程式、測試、展示與面試交付文件位於 `C:\Users\shift\Documents\projects\scope-guard`。[產品 repo](https://github.com/shift725/scope-guard)
-- 預定以 Django、Django REST Framework、SQLite、Session 與 drf-spectacular 交付。需求及驗收正本為 [MVP 開發工單](<../ScopeGuard — MVP 開發工單.md>)。
+- 後端採 Django、Django REST Framework、SQLite、Session 與 drf-spectacular。兩個展示入口為 Vue 與 Swagger。需求及驗收正本為 [MVP 開發工單](<../ScopeGuard — MVP 開發工單.md>)。
 
 ## Roadmap
 
 | 階段 | 目標 | 狀態 |
 |---|---|---|
 | 本機初始化 | 兩個獨立 repo、遠端與工作規範 | 已完成 |
-| 核心後端 | 原始基準、評估報價、決策與摘要 | 待實作 |
-| 展示與驗收 | 權限與自動化測試、seed、Swagger、文件、實際操作紀錄 | 待實作 |
+| 核心後端 | 原始基準、評估報價、決策與摘要 | 已完成 |
+| 展示與驗收 | 帳號隔離、自動化測試、seed、Swagger、Vue 與交付文件 | 本機驗收通過 |
 
 ## 決策紀錄
 
@@ -26,6 +26,6 @@
 
 ## 目前狀態
 
-- 已完成兩個本機 repo 的初始化，各自指向對應的 GitHub origin。
-- 後續分支與提交由使用者操作，Codex 提供驗證結果與建議訊息。
-- 產品提案、AI 協作紀錄及必要文件已完成，46 個測試與獨立 Swagger 操作均已通過。工時餘額約 188 分鐘，符合 Vue 投入門檻，接續前端專案清單及同源登入，進度見 [待辦](../tasks/todo.md)。
+- ScopeGuard MVP 已完成本機實作與驗收。Vue 和 Swagger 均可用一般帳號操作從建立原始基準到決策摘要的完整流程。
+- 應保留原始基準的唯讀性、報價費率快照、不可反轉的決策及 Session 帳號隔離。已驗證環境為本機 Windows、Chrome 與 SQLite。
+- 46 個後端測試通過，OpenAPI 驗證零警告，Vue 建置成功。雙帳號實測摘要 NT$4,500／180 分鐘，決策衝突回 409，跨帳號讀寫回 404。[驗收與規劃歸檔](../archived/scopeguard-mvp/todo.md)
