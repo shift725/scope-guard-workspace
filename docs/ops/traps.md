@@ -25,3 +25,4 @@
 - [Windows] `with sqlite3.connect(...)` 結束交易後仍持有資料庫檔案 → 以 `contextlib.closing` 或明確呼叫 `close()` 釋放驗收讀取連線，再清除專用暫存資料庫。
 - [Windows] 關閉 `npm run dev` 啟動程序後，Vite 子程序有時仍監聽 → 記錄驗收埠，關閉後複查監聽數。需要補清時先比對 PID、建立時間與命令參數，再只結束該次的驗收程序。
 - Vite 的 Node.js 版本門檻可能低於鎖定的建置相依 → 以 lockfile 的 `engines.node` 交集撰寫啟動需求，另列實跑版號。
+- 同一產品已有 Vite 預覽時，CLI 的 `vite:command-lock` 會拒絕啟動第二個預覽 → 用 `vite.preview()` 在獨立埠啟動測試預覽，清理該次程序與資料。[驗收紀錄](../../archived/scopeguard-maintenance/todo.md)

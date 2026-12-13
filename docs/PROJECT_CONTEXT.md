@@ -26,6 +26,6 @@
 
 ## 目前狀態
 
-- ScopeGuard MVP 已完成本機實作與驗收。Vue 和 Swagger 均可用一般帳號操作從建立原始基準到決策摘要的完整流程。
-- 應保留原始基準的唯讀性、報價費率快照、不可反轉的決策及 Session 帳號隔離。已驗證環境為本機 Windows、Chrome 與 SQLite。
-- 46 個後端測試通過，OpenAPI 驗證零警告，Vue 建置成功。雙帳號實測摘要 NT$4,500／180 分鐘，決策衝突回 409，跨帳號讀寫回 404。[驗收與規劃歸檔](../archived/scopeguard-mvp/todo.md)
+- 2026-12-13 已完成 Vue 原始基準新增、編輯與刪除、待決評估編輯與刪除，以及頁首登出。[初版歸檔](../archived/scopeguard-mvp/todo.md) · [擴充規格](../archived/scopeguard-maintenance/SPEC.md)
+- 專案至少保留一項基準。已被引用的基準與已決策的評估維持唯讀，待決評估編輯沿用原費率快照。登入依 Session 隔離，Vue 登出結束目前的工作階段。
+- Windows、Chrome 與 SQLite 驗收通過。後端 65 項測試通過，OpenAPI 15 個操作且零警告，Vue 建置成功。雙帳號實測已接受摘要為 NT$6,000／240 分鐘，跨帳號讀取回 404，登出後原工作階段讀取回 403。[驗收歸檔](../archived/scopeguard-maintenance/todo.md)
